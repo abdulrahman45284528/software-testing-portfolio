@@ -1,0 +1,4 @@
+# Install all Python portfolio suites into one virtual environment.
+-r projects/clinical-intake/requirements.txt
+-r automation/pytest/requirements.txt
+-r api_testing/pytest_requests/requirements.txt

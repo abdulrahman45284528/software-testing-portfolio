@@ -1,0 +1,18 @@
+{
+  "name": "qa-portfolio-postman",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned Newman runner for the local synthetic order API",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node node_modules/newman/bin/newman.js run postman_collection.json -e local.postman_environment.json" },
+  "devDependencies": { "newman": "6.2.3" },
+  "overrides": {
+    "handlebars": "4.7.10",
+    "lodash": "4.18.1",
+    "flatted": "3.6.1",
+    "jose": "4.15.9",
+    "node-forge": "1.4.4",
+    "qs": "6.17.1",
+    "underscore": "1.13.8"
+  }
+}

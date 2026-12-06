@@ -1,13 +1,12 @@
 import json
-import os
 
 from src.tmpdir_capsys import save_dict
 
 
-def test_save_dict(tmpdir, capsys):
-    filepath = os.path.join(tmpdir, "test.json")
-    _dict = {"a": 1, "b": 2}
+def test_save_dict(tmp_path, capsys):
+    filepath = tmp_path / "test.json"
+    _dict = {"a": 1, "city": "N\u00fcrnberg"}
 
     save_dict(_dict, filepath)
-    assert json.load(open(filepath, 'r')) == _dict
+    assert json.loads(filepath.read_text(encoding="utf-8")) == _dict
     assert capsys.readouterr().out == "saved\n"

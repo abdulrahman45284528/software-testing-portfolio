@@ -1,4 +1,4 @@
-pytest
-pytest-html
-pytest-cov
+pytest==9.2.0
+pytest-html==4.2.0
+pytest-cov==7.1.0
 
