@@ -1,11 +1,10 @@
-from datetime import datetime
+from datetime import date
 
 from src.student import get_topper
 
 
 def test_student_get_age(dummy_student):
-    dummy_student_age = (datetime.now() - dummy_student.dob).days // 365
-    assert dummy_student.get_age() == dummy_student_age
+    assert dummy_student.get_age(today=date(2026, 1, 1)) == 26
 
 
 def test_student_get_credits(dummy_student):

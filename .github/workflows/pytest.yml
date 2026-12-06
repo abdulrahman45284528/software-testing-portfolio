@@ -1,40 +1,123 @@
-name: Pytest CI
+name: QA portfolio
 
 on:
   push:
-    branches: ["main"]
+    branches: [main, 'portfolio/**']
   pull_request:
-    branches: ["main"]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-
+  python:
+    name: Python ${{ matrix.python }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: ubuntu-latest, python: '3.14'}
+          - {os: windows-latest, python: '3.14'}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
         with:
-          python-version: "3.12"
-          cache: "pip"
-
-      - name: Install dependencies
-        working-directory: automation/pytest
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          pip install pytest pytest-html
-
-      - name: Run tests (HTML report)
-        working-directory: automation/pytest
-        run: |
-          mkdir -p reports
-          pytest -v --html=reports/pytest-report.html --self-contained-html
-
-      - name: Upload pytest report
-        uses: actions/upload-artifact@v4
+          persist-credentials: false
+      - uses: actions/setup-python@v7
         with:
-          name: pytest-report
-          path: automation/pytest/reports/pytest-report.html
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+      - name: Install locked Python dependencies
+        run: python -m pip install -r requirements.lock.txt
+      - name: Check installed dependencies
+        run: python -m pip check
+      - name: Run all independent Python suites
+        run: python scripts/run_python_suites.py
+      - name: Upload Python evidence even after failure
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-${{ matrix.os }}-${{ matrix.python }}
+          path: reports/
+          retention-days: 14
+          if-no-files-found: warn
+
+  playwright:
+    name: UI / ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: playwright/package-lock.json
+      - run: python -m pip install -r requirements.lock.txt
+      - run: npm ci
+        working-directory: playwright
+      - run: npm run typecheck
+        working-directory: playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: playwright
+      - run: npx playwright test --project=${{ matrix.browser }}
+        working-directory: playwright
+      - name: Upload browser reports, screenshots, and failure traces
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: |
+            playwright/playwright-report/
+            playwright/test-results/
+          retention-days: 14
+          if-no-files-found: warn
+
+  postman:
+    name: Local API / Postman
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: api_testing/package-lock.json
+      - run: python -m pip install -r requirements.lock.txt
+      - run: npm --prefix api_testing ci
+      - run: python scripts/run_postman.py
+      - name: Upload Newman results and server log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: postman
+          path: reports/postman/
+          retention-days: 14
+          if-no-files-found: warn

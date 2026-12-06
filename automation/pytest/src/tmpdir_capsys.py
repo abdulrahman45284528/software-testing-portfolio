@@ -2,5 +2,6 @@ import json
 
 
 def save_dict(_dict, filepath):
-    json.dump(_dict, open(filepath, 'w'))
+    with open(filepath, "w", encoding="utf-8") as output:
+        json.dump(_dict, output, ensure_ascii=False)
     print("saved")

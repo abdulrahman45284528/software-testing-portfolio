@@ -1,3 +1,16 @@
+# Python environments and generated evidence
+.venv/
+venv/
+.tools/
+reports/
+playwright-report/
+test-results/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+pytest-cache-files-*/
+
 # Logs
 logs
 *.log

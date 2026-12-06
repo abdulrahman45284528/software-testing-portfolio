@@ -1,0 +1,42 @@
+{
+  "info": {
+    "name": "JSONPlaceholder - public API learning exercises",
+    "description": "Preserved portfolio exercises; opt-in external service. Four read-only requests with explicit contract assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{"key": "base_url", "value": "https://jsonplaceholder.typicode.com", "type": "string"}],
+  "item": [
+    {
+      "name": "Get todo 1",
+      "request": {"method": "GET", "url": "{{base_url}}/todos/1"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Todo response is 200', () => pm.response.to.have.status(200));",
+        "pm.test('Todo contract and expected identity', () => { const body = pm.response.json(); pm.expect(body.id).to.eql(1); pm.expect(body.userId).to.be.a('number'); pm.expect(body.title).to.be.a('string'); pm.expect(body.completed).to.be.a('boolean'); });"
+      ]}}]
+    },
+    {
+      "name": "Get user 1",
+      "request": {"method": "GET", "url": "{{base_url}}/users/1"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('User response is 200', () => pm.response.to.have.status(200));",
+        "pm.test('User contract and expected identity', () => { const body = pm.response.json(); pm.expect(body.id).to.eql(1); pm.expect(body.name).to.be.a('string').and.not.empty; pm.expect(body.email).to.be.a('string').and.include('@'); });"
+      ]}}]
+    },
+    {
+      "name": "Get posts belonging to user 1",
+      "request": {"method": "GET", "url": "{{base_url}}/posts?userId=1"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Posts response is 200', () => pm.response.to.have.status(200));",
+        "pm.test('Every returned post belongs to requested user', () => { const body = pm.response.json(); pm.expect(body).to.be.an('array').and.not.empty; body.forEach(post => { pm.expect(post.userId).to.eql(1); pm.expect(post.id).to.be.a('number'); pm.expect(post.title).to.be.a('string'); }); });"
+      ]}}]
+    },
+    {
+      "name": "Missing todo returns 404",
+      "request": {"method": "GET", "url": "{{base_url}}/todos/999999"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Missing resource is 404', () => pm.response.to.have.status(404));",
+        "pm.test('Missing resource body is empty object', () => pm.expect(pm.response.json()).to.deep.equal({}));"
+      ]}}]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Synthetic laboratory order workflow built for an independent QA portfolio.">
+  <title>Clinical Intake | QA Portfolio Demo</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172a3a; background: #f0f4f8; line-height: 1.5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button:disabled { cursor: wait; }
+    :focus-visible { outline: 3px solid #096b83; outline-offset: 3px; }
+    .skip { position: absolute; top: -5rem; left: 1rem; padding: 0.8rem; background: white; z-index: 1; }
+    .skip:focus { top: 1rem; }
+    header { background: #132d41; color: #fff; padding: 1.4rem max(1.5rem, calc((100vw - 1200px) / 2)); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .brand { display: flex; gap: 0.9rem; align-items: center; }
+    .mark { width: 2.5rem; height: 2.5rem; border: 1px solid #8ccbd3; border-radius: 0.5rem; display: grid; place-items: center; font-size: 1.7rem; color: #b6edf0; }
+    .brand strong { display: block; font-size: 1.1rem; letter-spacing: 0.02em; }
+    .brand span { color: #c1d0dc; font-size: 0.85rem; }
+    .demo-badge { border: 1px solid #7595a9; border-radius: 2rem; padding: 0.35rem 0.8rem; font-size: 0.85rem; white-space: nowrap; }
+    main { max-width: 1248px; margin: auto; padding: 2rem 1.5rem 3rem; }
+    .notice { border-left: 4px solid #167486; background: #e2f0f3; color: #264a59; padding: 0.9rem 1rem; margin-bottom: 2rem; font-size: 0.95rem; }
+    .eyebrow { color: #246473; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; font-size: 0.8rem; margin: 0 0 0.5rem; }
+    h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.2; margin: 0 0 0.7rem; font-weight: 650; letter-spacing: -0.035em; }
+    .intro { color: #526777; margin: 0 0 2rem; max-width: 48rem; }
+    .layout { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    .card { background: #fff; border: 1px solid #d5e0e8; border-radius: 0.8rem; overflow: hidden; box-shadow: 0 3px 14px #18394b05; }
+    .card-header { padding: 1.2rem 1.4rem; border-bottom: 1px solid #e3eaf0; }
+    h2 { font-size: 1.15rem; margin: 0; }
+    .card-header p { color: #526777; font-size: 0.9rem; margin: 0.3rem 0 0; }
+    form { padding: 1.4rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin: 0 0 0.4rem; }
+    input, select { border: 1px solid #91a5b4; border-radius: 0.35rem; padding: 0.7rem; width: 100%; color: #172a3a; background: #fff; min-height: 3rem; }
+    select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23354e60' stroke-width='2'/%3E%3C/svg%3E"); background-position: right 0.9rem center; background-repeat: no-repeat; padding-right: 2.4rem; }
+    .field { margin-bottom: 1.3rem; }
+    .hint { margin: 0.4rem 0 0; color: #526777; font-size: 0.85rem; }
+    button { border: 1px solid #096b77; border-radius: 0.35rem; background: #096b77; color: #fff; padding: 0.7rem 1rem; min-height: 2.8rem; font-weight: 600; }
+    button:hover:enabled { background: #07545e; }
+    button:disabled { background: #596e78; border-color: #596e78; }
+    form button { width: 100%; margin-top: 0.1rem; }
+    .message { margin: 1rem 0 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+    .success { color: #0a614d; }
+    .error { color: #9c2735; }
+    .list-body { padding: 1rem 1.4rem 1.4rem; }
+    .loading-status { color: #526777; margin: 0 0 1rem; font-size: 0.85rem; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.88rem; text-align: left; }
+    th { color: #526777; background: #f5f8fa; font-size: 0.78rem; font-weight: 650; padding: 0.7rem 0.65rem; border-bottom: 1px solid #dce5ec; }
+    td { padding: 1rem 0.65rem; border-bottom: 1px solid #e5ecf1; vertical-align: top; }
+    .reference { display: block; color: #60717e; font-size: 0.78rem; margin-top: 0.35rem; overflow-wrap: anywhere; min-width: 9rem; max-width: 15rem; }
+    .accepted { display: inline-block; color: #0b6252; background: #e1f3eb; padding: 0.15rem 0.5rem; border-radius: 0.3rem; font-weight: 600; }
+    .empty { color: #526777; text-align: center; padding: 2rem 0.5rem; margin: 0; }
+    .list-note { margin: 1.1rem 0 0; font-size: 0.8rem; color: #526777; }
+    .retry { background: #fff; color: #096b77; font-size: 0.9rem; margin-top: 0.8rem; }
+    .retry:hover:enabled { background: #e2f0f3; }
+    footer { color: #526777; font-size: 0.85rem; margin-top: 2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    a { color: #096b77; }
+    [hidden] { display: none !important; }
+    @media (max-width: 850px) { .layout { grid-template-columns: 1fr; } main { padding: 1.5rem 1rem; } header { padding: 1rem; } .demo-badge { font-size: 0.75rem; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header>
+    <div class="brand"><div class="mark" aria-hidden="true">+</div><div><strong>Clinical Intake</strong><span>Independent QA portfolio</span></div></div>
+    <span class="demo-badge">Synthetic data only</span>
+  </header>
+  <main id="main">
+    <aside class="notice" aria-label="Demonstration notice"><strong>Portfolio demonstration.</strong> Use synthetic references only. This application is not for clinical use and contains no employer systems or patient data.</aside>
+    <p class="eyebrow">Order workflow</p>
+    <h1>Laboratory order intake</h1>
+    <p class="intro">Submit a synthetic laboratory request and verify its acceptance by a simulated lab service. Orders stay in memory until the local server restarts.</p>
+    <div class="layout">
+      <section class="card" aria-labelledby="new-order-title">
+        <div class="card-header"><h2 id="new-order-title">New laboratory order</h2><p>All fields are required.</p></div>
+        <form id="order-form">
+          <div class="field"><label for="patient-ref">Synthetic patient reference</label><input id="patient-ref" name="patient_ref" type="text" placeholder="DEMO-1001" pattern="DEMO-[0-9]{4}" maxlength="9" required aria-describedby="patient-hint" autocomplete="off" spellcheck="false"><p class="hint" id="patient-hint">Format: DEMO- followed by four digits.</p></div>
+          <div class="field"><label for="test-code">Laboratory test</label><select id="test-code" name="test_code" required><option value="CBC">CBC - Complete blood count</option><option value="CRP">CRP - C-reactive protein</option></select></div>
+          <div class="field"><label for="priority">Priority</label><select id="priority" name="priority" required><option value="routine">Routine</option><option value="urgent">Urgent</option></select></div>
+          <button type="submit" id="submit-order">Submit order</button>
+          <p id="submit-status" class="message success" role="status" aria-label="Order submission status"></p>
+          <p id="submit-error" class="message error" role="alert" aria-label="Order submission error" hidden></p>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="accepted-title">
+        <div class="card-header"><h2 id="accepted-title">Accepted orders</h2><p>Acceptance confirms the simulated lab handoff.</p></div>
+        <div class="list-body">
+          <p class="loading-status" id="list-status" role="status" aria-label="Orders loading status">Loading orders...</p>
+          <div id="list-error" class="error" role="alert" aria-label="Orders loading error" hidden><span>Orders could not be loaded. Please try again.</span><br><button class="retry" id="retry-orders" type="button">Retry loading orders</button></div>
+          <p class="empty" id="empty-orders" hidden>No orders yet. Submit a synthetic request to start.</p>
+          <div class="table-scroll"><table aria-label="Accepted laboratory orders" id="orders-table" hidden><thead><tr><th scope="col">Patient / order ID</th><th scope="col">Test</th><th scope="col">Priority</th><th scope="col">Status / lab reference</th></tr></thead><tbody id="orders-body"></tbody></table></div>
+          <p class="list-note">Acceptance is a workflow state. It does not represent a diagnostic result.</p>
+        </div>
+      </section>
+    </div>
+    <footer><span>FastAPI + simulated HTTP integration + cross-browser tests</span><a href="/docs">Explore the API contract</a></footer>
+  </main>
+  <script>
+    const form = document.querySelector('#order-form');
+    const submitButton = document.querySelector('#submit-order');
+    const submitStatus = document.querySelector('#submit-status');
+    const submitError = document.querySelector('#submit-error');
+    const listStatus = document.querySelector('#list-status');
+    const listError = document.querySelector('#list-error');
+    const emptyOrders = document.querySelector('#empty-orders');
+    const ordersTable = document.querySelector('#orders-table');
+    const ordersBody = document.querySelector('#orders-body');
+    let orders = [];
+    let submitting = false;
+    let listVersion = 0;
+
+    function renderOrders() {
+      ordersBody.replaceChildren();
+      for (const order of orders) {
+        const row = document.createElement('tr');
+        const patientCell = document.createElement('td');
+        patientCell.textContent = order.patient_ref;
+        const id = document.createElement('span');
+        id.className = 'reference';
+        id.textContent = order.id;
+        patientCell.append(id);
+        row.append(patientCell);
+        for (const value of [order.test_code, order.priority]) {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.append(cell);
+        }
+        const statusCell = document.createElement('td');
+        const status = document.createElement('span');
+        status.className = 'accepted';
+        status.textContent = order.status;
+        const reference = document.createElement('span');
+        reference.className = 'reference';
+        reference.textContent = order.external_reference;
+        statusCell.append(status, reference);
+        row.append(statusCell);
+        ordersBody.append(row);
+      }
+      ordersTable.hidden = orders.length === 0;
+      emptyOrders.hidden = orders.length > 0;
+      listStatus.textContent = `${orders.length} ${orders.length === 1 ? 'order' : 'orders'} loaded`;
+    }
+
+    async function loadOrders() {
+      const version = ++listVersion;
+      listError.hidden = true;
+      listStatus.textContent = 'Loading orders...';
+      try {
+        const response = await fetch('/api/orders');
+        if (!response.ok) throw new Error('Orders unavailable');
+        const data = await response.json();
+        if (!Array.isArray(data.items)) throw new Error('Unexpected order response');
+        if (version !== listVersion) return;
+        orders = data.items;
+        renderOrders();
+      } catch {
+        if (version !== listVersion) return;
+        listStatus.textContent = '';
+        listError.hidden = false;
+      }
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submitting || !form.reportValidity()) return;
+      submitting = true;
+      submitButton.disabled = true;
+      submitButton.textContent = 'Submitting order';
+      submitStatus.textContent = '';
+      submitError.hidden = true;
+      const data = new FormData(form);
+      try {
+        const response = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ patient_ref: data.get('patient_ref'), test_code: data.get('test_code'), priority: data.get('priority') }),
+        });
+        if (!response.ok) {
+          submitError.textContent = response.status === 504
+            ? 'Lab acknowledgement timed out. The lab outcome is unknown. Check before submitting again.'
+            : 'Order could not be confirmed. Check its status before submitting again.';
+          submitError.hidden = false;
+          return;
+        }
+        const order = await response.json();
+        ++listVersion;
+        orders = [order, ...orders];
+        listError.hidden = true;
+        renderOrders();
+        submitStatus.textContent = `Order accepted. Reference: ${order.external_reference}`;
+      } catch {
+        submitError.textContent = 'Order could not be confirmed. Check its status before submitting again.';
+        submitError.hidden = false;
+      } finally {
+        submitting = false;
+        submitButton.disabled = false;
+        submitButton.textContent = 'Submit order';
+      }
+    });
+    document.querySelector('#retry-orders').addEventListener('click', loadOrders);
+    loadOrders();
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 
@@ -12,8 +12,7 @@ def dummy_student():
 
 
 def test_student_get_age(dummy_student):
-    dummy_student_age = (datetime.now() - dummy_student.dob).days // 365
-    assert dummy_student.get_age() == dummy_student_age
+    assert dummy_student.get_age(today=date(2025, 12, 31)) == 25
 
 
 def test_student_add_credits(dummy_student):

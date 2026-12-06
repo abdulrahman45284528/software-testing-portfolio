@@ -1,1 +1,97 @@
-
+{
+  "info": {
+    "_postman_id": "5ef3932f-155f-4cea-bb6e-d08b4da7c59f",
+    "name": "Synthetic clinical intake - local contract checks",
+    "description": "Independent portfolio demonstration. Run in collection order against the local FastAPI demo. Uses synthetic DEMO references, checks status/schema/business values, and chains the created order ID. No employer services or data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [{
+    "listen": "test",
+    "script": { "type": "text/javascript", "exec": [
+      "pm.test('Response is JSON', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+    ] }
+  }],
+  "item": [
+    {
+      "name": "Health",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.unset('orderId');"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Service is ready', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.eql({status: 'ok'}); });"
+        ] } }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Create accepted order",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Order accepted with creation status', function () { pm.response.to.have.status(201); });",
+        "const order = pm.response.json();",
+        "const schema = {type:'object', additionalProperties:false, required:['id','patient_ref','test_code','priority','status','external_reference'], properties:{id:{type:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'}, patient_ref:{type:'string',pattern:'^DEMO-[0-9]{4}$'}, test_code:{enum:['CBC','CRP']}, priority:{enum:['routine','urgent']}, status:{enum:['accepted']}, external_reference:{type:'string',pattern:'^LAB-[0-9a-f]{32}$'}}};",
+        "pm.test('Accepted order contract', function () { pm.response.to.have.jsonSchema(schema); });",
+        "pm.test('Submitted values preserved', function () { pm.expect(order.patient_ref).to.eql('DEMO-1001'); pm.expect(order.test_code).to.eql('CBC'); pm.expect(order.priority).to.eql('urgent'); pm.expect(order.status).to.eql('accepted'); });",
+        "pm.test('Location links to created order', function () { pm.expect(pm.response.headers.get('Location')).to.eql('/api/orders/' + order.id); });",
+        "if (pm.response.code === 201 && typeof order.id === 'string') { pm.collectionVariables.set('orderId', order.id); pm.collectionVariables.set('createdOrder', JSON.stringify(order)); }"
+      ] } }],
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/orders",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"patient_ref\":\"DEMO-1001\",\"test_code\":\"CBC\",\"priority\":\"urgent\"}", "options": { "raw": { "language": "json" } } }
+      }
+    },
+    {
+      "name": "Read created order",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Created order can be retrieved', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.eql(JSON.parse(pm.collectionVariables.get('createdOrder'))); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/{{orderId}}" }
+    },
+    {
+      "name": "List orders",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('List includes this run accepted order', function () { pm.response.to.have.status(200); const items = pm.response.json().items; pm.expect(items).to.be.an('array'); const matches = items.filter(function (order) { return order.id === pm.collectionVariables.get('orderId'); }); pm.expect(matches).to.eql([JSON.parse(pm.collectionVariables.get('createdOrder'))]); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/orders" }
+    },
+    {
+      "name": "Reject invalid patient",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Invalid patient rejected', function () { pm.response.to.have.status(422); pm.expect(pm.response.json().detail.some(function (error) { return error.loc.includes('patient_ref'); })).to.eql(true); });"
+      ] } }],
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/orders",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"patient_ref\":\"REAL-PATIENT\",\"test_code\":\"CBC\",\"priority\":\"routine\"}", "options": { "raw": { "language": "json" } } }
+      }
+    },
+    {
+      "name": "Reject unsupported test",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Unsupported test rejected', function () { pm.response.to.have.status(422); pm.expect(pm.response.json().detail.some(function (error) { return error.loc.includes('test_code'); })).to.eql(true); });"
+      ] } }],
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/orders",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"patient_ref\":\"DEMO-1002\",\"test_code\":\"MRI\",\"priority\":\"routine\"}", "options": { "raw": { "language": "json" } } }
+      }
+    },
+    {
+      "name": "Reject unknown fields",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Unexpected field rejected', function () { pm.response.to.have.status(422); const errors = pm.response.json().detail; pm.expect(errors.some(function (error) { return error.loc.includes('diagnosis') && error.type === 'extra_forbidden'; })).to.eql(true); });"
+      ] } }],
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/orders",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"patient_ref\":\"DEMO-1003\",\"test_code\":\"CRP\",\"priority\":\"routine\",\"diagnosis\":\"synthetic\"}", "options": { "raw": { "language": "json" } } }
+      }
+    },
+    {
+      "name": "Missing order",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Unknown UUID returns 404', function () { pm.response.to.have.status(404); pm.expect(pm.response.json()).to.eql({detail:'Order not found'}); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/00000000-0000-0000-0000-000000000000" }
+    }
+  ]
+}

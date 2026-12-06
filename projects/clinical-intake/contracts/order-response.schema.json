@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Accepted synthetic order v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "patient_ref", "test_code", "priority", "status", "external_reference"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "patient_ref": {"type": "string", "pattern": "^DEMO-[0-9]{4}$"},
+    "test_code": {"enum": ["CBC", "CRP"]},
+    "priority": {"enum": ["routine", "urgent"]},
+    "status": {"const": "accepted"},
+    "external_reference": {"type": "string", "pattern": "^LAB-[0-9a-f]{32}$"}
+  }
+}

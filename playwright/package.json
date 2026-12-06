@@ -1,0 +1,19 @@
+{
+  "name": "clinical-intake-ui-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-browser QA portfolio tests for the local synthetic clinical intake demo",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:headed": "playwright test --headed",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.10.2",
+    "typescript": "7.0.2"
+  }
+}
