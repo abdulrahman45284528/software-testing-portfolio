@@ -84,7 +84,7 @@ Open <http://127.0.0.1:8000> for the UI or <http://127.0.0.1:8000/docs> for Open
 - Python: `reports/clinical.html`, `reports/foundations.html`, `reports/requests.html`, JUnit XML and clinical coverage XML.
 - Browser: `playwright/playwright-report/index.html`; successful workflow screenshots are attached, and failures retain screenshots and traces. Open with `npm --prefix playwright run report`.
 - Postman: `reports/postman/junit.xml`, `results.json`, and the local server log.
-- CI: [Actions](https://github.com/abdulrahman45284528/software-testing-portfolio/actions/workflows/pytest.yml) runs Python on Linux and Windows, all three browsers on Linux, and Newman. Artifacts are uploaded even after test failures and retained for 14 days. The revised workflow needs its first remote run after approval; no passing CI badge is claimed here.
+- CI: [Actions](https://github.com/abdulrahman45284528/software-testing-portfolio/actions/workflows/pytest.yml) runs Python on Linux and Windows, all three browsers on Linux, and Newman. Artifacts are uploaded even after test failures and retained for 14 days. The [first hosted run](https://github.com/abdulrahman45284528/software-testing-portfolio/actions/runs/47703321571) passed all seven jobs and uploaded all seven report artifacts.
 
 Generated reports stay out of version control. Earlier committed reports are retained as historical artifacts and are not current verification. The [verification record](docs/verification.md) lists measured local results and remaining checks.
 
@@ -96,6 +96,6 @@ For role-specific review paths and interview discussion points, see [role eviden
 
 ## Review and publishing
 
-Work is prepared locally on `portfolio/qa-engineering-upgrade`. Read the [audit](docs/repository-audit.md), [verification](docs/verification.md), and [review/publishing instructions](docs/review-and-publish.md). Publishing and merging require owner approval.
+The implementation was developed on `portfolio/qa-engineering-upgrade` from baseline `5313519`. Read the [audit](docs/repository-audit.md), [verified local and hosted results](docs/verification.md), and [review/publishing guide](docs/review-and-publish.md) for future updates.
 
 [MIT license](LICENSE)

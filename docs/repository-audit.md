@@ -27,4 +27,4 @@ The system under test is deliberately small. It has no production deployment, da
 
 ## Review boundaries
 
-Changes are on local branch `portfolio/qa-engineering-upgrade`; Git history has not been rewritten. No valuable original project was discarded, and the MIT license remains in place. No push, pull request, merge, or repository-settings update has been performed. See [review instructions](review-and-publish.md) and [actual execution evidence](verification.md).
+The initial review was prepared on `portfolio/qa-engineering-upgrade` before publication. Git history has not been rewritten; no valuable original project was discarded, and the MIT license remains in place. The owner subsequently authorized publication, and the development branch passed all seven hosted CI jobs. See the [review guide](review-and-publish.md) and [actual execution evidence](verification.md). No repository settings were changed.

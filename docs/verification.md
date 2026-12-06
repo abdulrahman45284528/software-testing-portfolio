@@ -1,6 +1,6 @@
 # Verification record
 
-Execution date: 2026-12-06 (Europe/Berlin). Baseline commit: `5313519`. Reviewed changes are local on `portfolio/qa-engineering-upgrade`; this is an execution record for the reviewed implementation, not a hosted CI result.
+Execution date: 2026-12-06 (Europe/Berlin). Baseline commit: `5313519`. The initial local results below were followed by successful GitHub-hosted verification of implementation commit `3f8bded` on `portfolio/qa-engineering-upgrade`.
 
 ## Environment and commands
 
@@ -44,6 +44,22 @@ The default aggregate contains **109 passed and five skips**. Four skips are the
 
 The 97% clinical coverage figure combines statements and branches: 81 of 83 statements and five of six branch destinations were exercised. The unmeasured Python path serves the static UI (exercised separately by Playwright); another path handles an unsupported endpoint in the internal lab simulator. Coverage is a narrow execution measure, not proof of complete requirements coverage.
 
+## GitHub-hosted verification
+
+The [first hosted workflow run, number 17](https://github.com/abdulrahman45284528/software-testing-portfolio/actions/runs/47703321571), completed successfully on 2026-12-06 for commit `3f8bdedd03d1866618b2db4eaef2fc689cbf9c59`. The job outcomes and artifact list were read back from GitHub after completion.
+
+| Hosted job | Outcome |
+| --- | --- |
+| Python 3.12 / ubuntu-latest | Passed |
+| Python 3.14 / ubuntu-latest | Passed |
+| Python 3.14 / windows-latest | Passed |
+| UI / chromium | Passed |
+| UI / firefox | Passed |
+| UI / webkit | Passed |
+| Local API / Postman | Passed |
+
+All seven artifacts were uploaded: three Python report bundles, three browser report bundles, and the Postman results. They are available from the run page for the configured 14-day retention period. The hosted jobs installed the checked-in Python and npm lockfiles; browser jobs also passed TypeScript checks. Opt-in public JSONPlaceholder checks remain local verification and are excluded from the hosted gate.
+
 ## Screenshot provenance
 
 [clinical-intake.png](assets/clinical-intake.png) is copied from the Chromium UI-001 `accepted-order` attachment of the successful 21-case run. It shows the real local UI after submission, API readback, and reload; all references are synthetic. Each browser's original screenshot is also attached to the HTML report. It is not a visual-regression baseline or an invented report image. No failure traces were produced in this successful run; retain-on-failure tracing and failure screenshots are configured for future failures.
@@ -67,11 +83,10 @@ The audit JSON is retained locally in `reports/postman/npm-audit.json`. No advis
 
 ## Remaining verification boundaries
 
-- The updated workflow has not run on GitHub because publication requires owner approval. Its Linux browser jobs and Python 3.12 matrix therefore remain remotely unverified.
 - The demo uses an HTTP transport simulator. It does not validate interoperability with a deployed lab, a medical standard, real timeout duration, or production network behavior.
 - Manual screen-reader, zoom, and exploratory cases are documented but not marked as executed. Browser checks cover selected labels, keyboard behavior and feedback, not accessibility conformance.
 - Starlette emits a deprecation warning for its HTTPX TestClient integration; current tests pass. Newman emits a Node `fs.F_OK` deprecation warning. Neither warning is suppressed.
 - The in-memory, unauthenticated, single-process application lacks durable transactions, idempotency, reconciliation, and operational security. Timeout feedback states that the downstream outcome may be unknown.
 - Historical HTML reports under the original pytest project remain labeled as historical. They are excluded from current results.
 
-Generated reports are ignored by Git. They are available locally after running the commands and will be retained as CI artifacts when the workflow is first approved and published.
+Generated reports are ignored by Git. They are available locally after running the commands and as the verified hosted run's artifacts during its retention period.
