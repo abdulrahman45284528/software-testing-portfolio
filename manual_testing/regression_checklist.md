@@ -19,7 +19,7 @@ This document is a manual review template. **No manual session is recorded here.
 | At 200% zoom controls and feedback remain usable | TC-011 / REQ-007 | Not executed | Zoom, viewport, screenshots |
 | Server restart clears expected in-memory state | TC-012 / REQ-003 | Not executed | Before/after UUID and `404` |
 | Reports correspond to tested branch and commands | TC-013 / REQ-008 | Not executed | Report paths, command log, branch/commit |
-| GitHub Actions executes on review branch after approved push | REQ-008 | Not executed in hosted CI until published | Run URL, commit, job outcomes, artifact links |
+| GitHub Actions executes on review branch after approved push | REQ-008 | Verified by automated hosted CI; not a manual session | [Run 17](https://github.com/abdulrahman45284528/software-testing-portfolio/actions/runs/47703321571), commit `3f8bded`: all seven jobs and artifact uploads passed |
 
 Run record template:
 

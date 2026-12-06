@@ -1,16 +1,16 @@
 # Review and publish
 
-The implementation is saved in a local review commit on `portfolio/qa-engineering-upgrade`, based on `5313519`. Nothing has been pushed, merged, or published. The owner must approve publication.
+The implementation was developed on `portfolio/qa-engineering-upgrade` from baseline `5313519`. The owner approved publication, the branch was pushed, and its [first hosted CI run](https://github.com/abdulrahman45284528/software-testing-portfolio/actions/runs/47703321571) passed all seven jobs. This guide describes how to inspect the implementation and review future updates.
 
 ## Review locally
 
 ```console
 git branch --show-current
 git status --short
-git log --oneline main..HEAD
-git diff --stat main...HEAD
-git diff --check main...HEAD
-git diff main...HEAD -- README.md .github/workflows/pytest.yml
+git log --oneline 5313519..HEAD
+git diff --stat 5313519..HEAD
+git diff --check 5313519..HEAD
+git diff 5313519..HEAD -- README.md .github/workflows/pytest.yml
 ```
 
 Read the [audit](repository-audit.md), [verification record](verification.md), and [limitations](../projects/clinical-intake/README.md#known-limitations-and-interview-discussion). Reproduce the [main README commands](../README.md#reproduce-the-portfolio). Generated environments, tool downloads and reports stay ignored. Any further review edits appear in `git status --short` and should be committed separately before publishing.
@@ -19,18 +19,18 @@ When Python dependencies change, update direct per-project requirements first, i
 
 Review the synthetic content, professional wording, CTFL claim, and the real execution limitations before including the repository in applications. Reproduce the collection and do not interpret a successful collection run as proof that its third-party runner has no security advisories.
 
-## Publish only after owner approval
+## Future changes
 
-The following push is an instruction for a later approved publishing step, not an action already performed:
+Start future work from an updated `main`, create a development branch, make the changes, and run the relevant README commands. Inspect the commit before publishing it:
 
 ```console
 git show --stat --oneline HEAD
-git push -u origin portfolio/qa-engineering-upgrade
+git diff --check main...HEAD
 ```
 
-Before publishing, confirm that no `.tools/`, `.venv/`, `node_modules/`, newly generated reports, or credentials are included in the review commit. Original historical reports are intentionally retained. Open a pull request from `portfolio/qa-engineering-upgrade` into `main`, use the prepared PR template, and attach the first GitHub Actions run. Compare its results against the local verification record, download artifacts, and inspect browser failure traces if needed. Do not merge until the owner approves and required jobs pass.
+Before publishing future commits, confirm that no `.tools/`, `.venv/`, `node_modules/`, newly generated reports, or credentials are included. Original historical reports are intentionally retained. Push the development branch and open a pull request into `main` using the prepared PR template. Compare CI results against the verification record, download artifacts, and inspect failure traces if needed. Merge only with owner authorization and passing required checks.
 
-GitHub Actions runs for `main`, `portfolio/**`, pull requests to `main`, or manual dispatch. The first pushed development branch should therefore test the new pipeline before merging. The connected GitHub app had read-only access during this work; pushing will require an appropriately authorized Git credential or owner action.
+GitHub Actions runs for `main`, `portfolio/**`, pull requests to `main`, or manual dispatch. A branch under `portfolio/` therefore tests the pipeline before merging. Publishing requires an appropriately authorized Git credential.
 
 After the workflow has actually passed on `main`, a dynamic badge can be added:
 
