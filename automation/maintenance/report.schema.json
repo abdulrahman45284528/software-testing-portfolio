@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "component", "changes", "tests", "commit_hash", "pull_request_url", "blockers", "next_improvement"],
+  "properties": {
+    "status": { "type": "string", "enum": ["improved", "skipped", "blocked"] },
+    "component": { "type": "string" },
+    "changes": { "type": "array", "items": { "type": "string" } },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "result", "passed"],
+        "properties": {
+          "command": { "type": "string" },
+          "result": { "type": "string" },
+          "passed": { "type": "boolean" }
+        }
+      }
+    },
+    "commit_hash": { "type": ["string", "null"] },
+    "pull_request_url": { "type": ["string", "null"] },
+    "blockers": { "type": "array", "items": { "type": "string" } },
+    "next_improvement": { "type": "string" }
+  }
+}

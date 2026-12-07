@@ -2,6 +2,7 @@
 .venv/
 venv/
 .tools/
+.maintenance/
 reports/
 playwright-report/
 test-results/
