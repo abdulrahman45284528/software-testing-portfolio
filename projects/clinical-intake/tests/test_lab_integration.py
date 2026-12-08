@@ -52,10 +52,11 @@ def test_non_acknowledgement_is_502_and_does_not_store(client_factory, order_pay
     {"external_reference": 12, "status": "accepted"},
     {"external_reference": "", "status": "accepted"},
     {"external_reference": "LAB-invalid", "status": "accepted"},
+    {"external_reference": LAB_REFERENCE + "\n", "status": "accepted"},
     {"external_reference": LAB_REFERENCE, "status": "accepted", "extra": True},
     [],
 ], ids=["empty", "missing-status", "wrong-status", "numeric-reference", "empty-reference",
-        "bad-reference-format", "unknown-field", "wrong-shape"])
+        "bad-reference-format", "trailing-newline", "unknown-field", "wrong-shape"])
 def test_invalid_lab_contract_is_502_and_does_not_store(client_factory, order_payload, lab_body):
     client = client_factory(lambda request: httpx.Response(201, json=lab_body))
     response = client.post("/api/orders", json=order_payload())
@@ -115,7 +116,8 @@ def test_failed_submission_preserves_previously_accepted_order(client_factory, o
     assert client.get("/api/orders").json() == {"items": [accepted]}
 
 
-def test_invalid_request_never_reaches_lab(client_factory, order_payload):
+@pytest.mark.parametrize("patient_ref", ["REAL-1001", "DEMO-1001\n"])
+def test_invalid_request_never_reaches_lab(client_factory, order_payload, patient_ref):
     calls = []
 
     def lab(request):
@@ -123,9 +125,10 @@ def test_invalid_request_never_reaches_lab(client_factory, order_payload):
         return httpx.Response(500)
 
     client = client_factory(lab)
-    response = client.post("/api/orders", json=order_payload(patient_ref="REAL-1001"))
+    response = client.post("/api/orders", json=order_payload(patient_ref=patient_ref))
     assert response.status_code == 422
     assert calls == []
+    assert client.get("/api/orders").json() == {"items": []}
 
 
 def test_each_submission_owns_and_closes_a_fresh_transport(order_payload):
