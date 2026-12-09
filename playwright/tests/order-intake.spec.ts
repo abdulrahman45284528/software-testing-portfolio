@@ -138,3 +138,52 @@ test('UI-007 a transport failure preserves the unconfirmed order without automat
   await expect(intake.orderStatus).toBeEmpty();
   expect(submissions).toBe(1);
 });
+
+test('UI-008 server validation rejection preserves all inputs and a valid resubmission succeeds', async ({ intake, page, request, orderInput }) => {
+  const input = { ...orderInput, testCode: 'CRP', priority: 'urgent' } as const;
+  let submissions = 0;
+  await page.route('**/api/orders', async route => {
+    if (route.request().method() === 'POST') {
+      submissions += 1;
+      // Model client/server disagreement at the request boundary. FastAPI still
+      // validates the altered payload and returns the actual 422 response.
+      await route.continue({
+        postData: JSON.stringify({ ...route.request().postDataJSON(), test_code: 'UNSUPPORTED' }),
+      });
+    } else {
+      await route.continue();
+    }
+  });
+  await intake.fillOrder(input);
+  const rejectedResponse = page.waitForResponse(
+    response => response.url().endsWith('/api/orders') && response.request().method() === 'POST',
+  );
+  await intake.submit();
+  expect((await rejectedResponse).status()).toBe(422);
+  await expect(intake.error).toHaveText('Order was rejected. Check the form values and try again.');
+  await expect(intake.patientRef).toHaveValue(input.patientRef);
+  await expect(intake.testCode).toHaveValue(input.testCode);
+  await expect(intake.priority).toHaveValue(input.priority);
+  await expect(intake.orderStatus).toBeEmpty();
+  await expect(intake.submitButton).toBeEnabled();
+  expect(submissions).toBe(1);
+
+  await page.unroute('**/api/orders');
+  const acceptedResponse = page.waitForResponse(
+    response => response.url().endsWith('/api/orders') && response.request().method() === 'POST',
+  );
+  await intake.submit();
+  const response = await acceptedResponse;
+  expect(response.status()).toBe(201);
+  const created: { id: string } = await response.json();
+  await expect(intake.rowFor(created.id)).toContainText(input.patientRef);
+  await expect(intake.rowFor(created.id)).toContainText('CRP');
+  await expect(intake.rowFor(created.id)).toContainText('urgent');
+  await expect(intake.orderStatus).toContainText('Order accepted');
+  await expect(intake.error).toBeHidden();
+  const readback = await request.get(`/api/orders/${created.id}`);
+  expect(readback.status()).toBe(200);
+  expect(await readback.json()).toMatchObject({
+    id: created.id, patient_ref: input.patientRef, test_code: input.testCode, priority: input.priority, status: 'accepted',
+  });
+});
