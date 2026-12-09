@@ -179,9 +179,13 @@
           body: JSON.stringify({ patient_ref: data.get('patient_ref'), test_code: data.get('test_code'), priority: data.get('priority') }),
         });
         if (!response.ok) {
-          submitError.textContent = response.status === 504
-            ? 'Lab acknowledgement timed out. The lab outcome is unknown. Check before submitting again.'
-            : 'Order could not be confirmed. Check its status before submitting again.';
+          if (response.status === 422) {
+            submitError.textContent = 'Order was rejected. Check the form values and try again.';
+          } else if (response.status === 504) {
+            submitError.textContent = 'Lab acknowledgement timed out. The lab outcome is unknown. Check before submitting again.';
+          } else {
+            submitError.textContent = 'Order could not be confirmed. Check its status before submitting again.';
+          }
           submitError.hidden = false;
           return;
         }
