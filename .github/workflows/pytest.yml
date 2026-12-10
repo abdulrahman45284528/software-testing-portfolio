@@ -41,6 +41,8 @@ jobs:
         run: python -m pip check
       - name: Verify local maintenance runner safeguards
         run: python -m unittest discover -s automation/maintenance/tests -v
+      - name: Verify Postman runner failure handling and cleanup
+        run: python -m unittest discover -s scripts/tests -v
       - name: Run all independent Python suites
         run: python scripts/run_python_suites.py
       - name: Upload Python evidence even after failure
