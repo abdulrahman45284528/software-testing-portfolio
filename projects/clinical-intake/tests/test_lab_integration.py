@@ -4,7 +4,9 @@ import json
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 
+from clinical_intake.app import create_app
 from clinical_intake.gateway import LabGateway
 from clinical_intake.models import OrderRequest
 
@@ -162,3 +164,69 @@ def test_each_submission_owns_and_closes_a_fresh_transport(order_payload):
     assert gateway.submit(payload).external_reference == LAB_REFERENCE
     assert len(created) == 2
     assert all(transport.closed and transport.requests == 1 for transport in created)
+
+
+@pytest.mark.parametrize("failure,expected_status", [
+    (httpx.ReadTimeout, 504),
+    (httpx.ConnectTimeout, 504),
+    (httpx.ConnectError, 502),
+    (httpx.Response(503), 502),
+    (httpx.Response(201, text="<html>Unavailable</html>"), 502),
+    (httpx.Response(201, json={"external_reference": LAB_REFERENCE}), 502),
+], ids=["read-timeout", "connect-timeout", "connection-error", "rejected-status",
+        "non-json", "invalid-acknowledgement"])
+def test_failed_transport_is_closed_and_new_submission_recovers(order_payload, failure, expected_status):
+    """Failure releases resources; a distinct order can use the same application."""
+    created = []
+
+    class TrackingTransport(httpx.BaseTransport):
+        def __init__(self):
+            self.requests = []
+            self.close_calls = 0
+
+        def handle_request(self, request):
+            assert self.close_calls == 0, "Closed transport was reused"
+            self.requests.append(request)
+            if self is created[0]:
+                if isinstance(failure, type):
+                    raise failure("Synthetic upstream failure", request=request)
+                return failure
+            return httpx.Response(
+                201, json={"external_reference": LAB_REFERENCE, "status": "accepted"},
+            )
+
+        def close(self):
+            self.close_calls += 1
+
+    def transport_factory():
+        transport = TrackingTransport()
+        created.append(transport)
+        return transport
+
+    with TestClient(create_app(LabGateway(transport_factory))) as client:
+        failed_payload = order_payload()
+        failed = client.post("/api/orders", json=failed_payload)
+        assert failed.status_code == expected_status
+        assert len(created) == 1
+        assert len(created[0].requests) == 1
+        assert created[0].close_calls == 1
+        assert client.get("/api/orders").json() == {"items": []}
+
+        # This is a new order, not an automatic retry of an unknown lab outcome.
+        recovery_payload = order_payload(patient_ref="DEMO-1002", test_code="CRP", priority="urgent")
+        recovered = client.post("/api/orders", json=recovery_payload)
+        assert recovered.status_code == 201
+        accepted = recovered.json()
+        assert {field: accepted[field] for field in recovery_payload} == recovery_payload
+        assert accepted["external_reference"] == LAB_REFERENCE
+        assert accepted["status"] == "accepted"
+        assert len(created) == 2
+        assert created[0] is not created[1]
+        for transport, payload in zip(created, [failed_payload, recovery_payload], strict=True):
+            assert transport.close_calls == 1
+            assert len(transport.requests) == 1
+            assert json.loads(transport.requests[0].content) == payload
+        stored = client.get(recovered.headers["Location"])
+        assert stored.status_code == 200
+        assert stored.json() == accepted
+        assert client.get("/api/orders").json() == {"items": [accepted]}

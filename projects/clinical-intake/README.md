@@ -76,6 +76,8 @@ The application uses a factory so tests cannot leak state into one another. The 
 
 These are component integration tests with a simulated dependency. They verify HTTP request construction and failure handling, but they do not prove compatibility with a deployed lab system, real network behavior, or interoperability with a medical standard.
 
+Transport lifecycle regressions observe closure after connect/read timeouts, connection errors, rejected statuses, invalid JSON, and invalid acknowledgements. Each case checks one outbound request, no failed order stored, and successful acceptance/retrieval of a distinct new order through the same application using a fresh transport. This is recovery coverage, not an automatic retry or proof that a timed-out upstream order was rejected.
+
 ## Known limitations and interview discussion
 
 - Storage is in memory, unauthenticated, and unpaginated. There is no authorization, audit trail, database, encryption configuration, or operational deployment.
