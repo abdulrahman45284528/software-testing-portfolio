@@ -13,6 +13,14 @@ python scripts/run_postman.py
 
 The Python runner starts an isolated server on port 8001, waits for health, executes all eight requests in order, writes JUnit and JSON to `reports/postman/`, and stops the server even when assertions fail. It returns Newman's failure exit code. Port 8001 must be free. No external API or account is required after dependency installation.
 
+Run the runner's failure and cleanup regressions from the repository root:
+
+```console
+python -m unittest discover -s scripts/tests -v
+```
+
+These standard-library tests use synthetic temporary files and replace process, socket, HTTP, and clock boundaries. They check missing dependencies, an occupied port, startup exit, health retries and timeout, Newman exit-code propagation and launch failure, and graceful or forced server cleanup without starting a server or waiting in real time. The Python CI matrix runs them on Linux and Windows. The real local collection run above remains the integration check.
+
 For the Postman desktop app, start the demo on port 8000:
 
 ```console
