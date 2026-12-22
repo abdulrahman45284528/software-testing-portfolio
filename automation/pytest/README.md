@@ -19,6 +19,14 @@ database interactions. Prices use floats for a small teaching example; this is n
 a financial application. `ItemDatabase` is a test-double protocol, not an unfinished
 database implementation.
 
+The file-handling exercise serializes JSON before opening the destination. An
+unsupported value or key, or a circular reference, raises without changing an
+existing file or creating a new one. Tests check exact file preservation, UTF-8
+content, successful replacement, and captured output: `saved` appears only after a
+successful save. This small example holds the serialized document in memory;
+filesystem writes are not atomic, so a disk or write failure can still alter the
+destination.
+
 One test is deliberately skipped to illustrate `pytest.mark.skip`. Its reason is
 reported explicitly. Other addition tests run on all supported platforms; arbitrary
 Python 3.7 restrictions and a hidden deliberate exception were removed.
